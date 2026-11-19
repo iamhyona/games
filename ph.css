@@ -390,3 +390,12 @@ html body :is(#ovMode,#modeOv,#modeOv2,#x,body) .phDiff.phDiff.phDiff.phDiff:is(
 html body .phLoad{display:inline-block;font:400 11px "Silkscreen",monospace!important;letter-spacing:.2em!important;color:#8a8fb0!important;text-transform:uppercase;white-space:nowrap}
 html body .phLoad::after{content:"";display:inline-block;width:2.2em;text-align:left;animation:phLoadD 1.2s steps(4) infinite}
 @keyframes phLoadD{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+/* 33 (2026-11-19 UI 규칙 점검 반영) */
+/* 설정 창: 나란히 놓인 선택 버튼은 모두 같은 너비 (느리게/보통/빠르게 · 시계/반시계 · 끄기/켜기) */
+html body .phSet-o button,html body .phSet-o button.tg{width:52px!important;min-width:52px!important;flex:0 0 52px!important;padding:0!important;text-align:center}
+/* PC 바깥 틀 그림자 없음 */
+html body .ph,html body .gb{box-shadow:none!important}
+/* 상단 아이콘 버튼 크기 통일 46×46 (PETRIS는 왼쪽 세로 배치라 제외) */
+html body .phIb:not(.sysb){width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;flex:0 0 46px!important;padding:0!important}
+/* 잠시 멈춤 → RANKING: 랭킹이 열려 있는 동안 잠시 멈춤 창 숨김 (팝업 한 겹만) */
+html body .phPHide{visibility:hidden!important}

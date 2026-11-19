@@ -296,7 +296,7 @@ function setBtn(){document.querySelectorAll('.phS-btns').forEach(w=>{if(w.queryS
 function phOv(){try{
   const nm=((document.querySelector('.lcd-label .copy')||{}).textContent||'').replace(/^PARK HYONA'?S\s*/i,'').trim();
   const head=(P,txt,rk)=>{let h=[...P.children].find(e=>e.classList.contains('phOvH'));if(!h){h=document.createElement('div');h.className='phOvH';P.insertBefore(h,P.firstChild)}if(h.textContent!==txt)h.textContent=txt;if(h.classList.contains('phOvRk')!==!!rk)h.classList.toggle('phOvRk',!!rk);if(!P.classList.contains('phOvP'))P.classList.add('phOvP')};
-  const xbtn=P=>{const x=[...P.children].reverse().find(b=>b.tagName==='BUTTON'&&(/^(CLOSE|BACK|✕|×)$/i.test(b.textContent.trim())||b.classList.contains('vs-x')));if(!x)return;if(!x.classList.contains('phOvX'))x.classList.add('phOvX');
+  const xbtn=P=>{const x=[...P.children].reverse().find(b=>b.tagName==='BUTTON'&&(/^(CLOSE|BACK|✕|×)$/i.test(b.textContent.trim())||b.classList.contains('vs-x')||(!b.textContent.trim()&&b.querySelector(':scope>svg.phI-x'))));if(!x)return;if(!x.classList.contains('phOvX'))x.classList.add('phOvX');
     if(/^(CLOSE|BACK)$/i.test(x.textContent.trim())){x.textContent='✕';x.setAttribute('aria-label','닫기');x.classList.remove('phBtn','sub')}};
   const hide=e=>{if(!e.classList.contains('phOvHid'))e.classList.add('phOvHid')};
   const M=new Set(),R=new Set();
@@ -317,12 +317,16 @@ function phStartRow(){document.querySelectorAll('.phS-btns').forEach(w=>{if(w._p
   [...row.children].forEach(b=>{if(/SETTINGS/i.test(b.textContent))b.classList.add('phS-noSet')});
   const al=document.createElement('button');al.type='button';al.className='phS-b gold phS-all';al.textContent='ALL GAMES';al.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();location.href='../games/'});
   rk.after(al);how.textContent='HOW TO PLAY';how.className='phS-howL';w.after(how)})}
+/* 잠시 멈춤 → RANKING (2026-11-19 팝업 겹쳐 쌓지 않기): 랭킹이 열려 있는 동안 잠시 멈춤 창은 숨기고, 랭킹을 닫으면 다시 보임 */
+function phRkSolo(ov){const vis=e=>{if(!e)return false;const s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>.05&&e.getClientRects().length>0};
+  if(!document.querySelector('#rankOv,#ovRank'))return;const rk=()=>[...document.querySelectorAll('#rankOv,#ovRank')].find(vis);let seen=0,n=0;ov.classList.add('phPHide');
+  const t=setInterval(()=>{n++;const r=rk();if(r)seen=1;if((seen&&!r)||(!seen&&n>15)||n>6000){clearInterval(t);ov.classList.remove('phPHide');document.body.classList.remove('phRkTop')}},100)}
 /* 잠시 멈춤 화면 (2026-10-29 검수안): PAUSE → RESTART → RANKING → MAIN MENU → ALL GAMES → ✕(계속하기) */
 function phPause(){[['pauseOv','resumeB'],['ovPause','bResume'],['overlay','overlay-btn']].forEach(([oid,rid])=>{const ov=document.getElementById(oid),rs=document.getElementById(rid);if(!ov||!rs||ov._phP)return;
   const bs=[...ov.children].filter(b=>b.tagName==='BUTTON'&&/^(RESTART|MAIN MENU)$/i.test(b.textContent.trim()));bs.forEach(b=>b.classList.add(/RESTART/i.test(b.textContent)?'phPRst':'phPMenu'));if(bs.length<2)return;ov._phP=1;
   const row=document.createElement('div');row.className='phPRow';bs[0].parentNode.insertBefore(row,bs[0]);bs.forEach(b=>row.appendChild(b));
   const rkS=[...document.querySelectorAll('.phS-btns button')].find(x=>/RANKING/i.test(x.textContent));
-  if(rkS){const rb=document.createElement('button');rb.type='button';rb.className='phBtn sub phPRank';rb.textContent='RANKING';rb.addEventListener('click',e=>{e.stopPropagation();document.body.classList.add('phRkTop');rkS.click()});bs[0].after(rb)}
+  if(rkS){const rb=document.createElement('button');rb.type='button';rb.className='phBtn sub phPRank';rb.textContent='RANKING';rb.addEventListener('click',e=>{e.stopPropagation();document.body.classList.add('phRkTop');rkS.click();phRkSolo(ov)});bs[0].after(rb)}
   const re=document.createElement('button');re.type='button';re.className='phBtn sub phPRes';re.textContent='RESUME';re.addEventListener('click',e=>{e.stopPropagation();rs.click()});row.insertBefore(re,row.firstChild); /* 2026-10-31: RESUME → RESTART → RANKING → MAIN MENU | ALL GAMES */
   const al=document.createElement('button');al.type='button';al.className='phBtn sub phPAll';al.textContent='ALL GAMES';al.addEventListener('click',e=>{e.stopPropagation();location.href='../games/'});row.appendChild(al);const x=document.createElement('button');x.type='button';x.className='phPX phOvX';x.textContent='✕';x.setAttribute('aria-label','계속하기');x.addEventListener('click',e=>{e.stopPropagation();rs.click()});ov.appendChild(x)})}
 /* 게임 오버 화면 통일 (2026-10-29 검수안): GAME OVER 한 줄 → 큰 점수 → 한줄 평 → (정보 2개 이상이면 상자) → 이름 → RANKING → RETRY → MAIN MENU | ALL GAMES · 랭킹 1위면 축하 화면 */
@@ -517,3 +521,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   for(let i=1;i<out.length;i++){const a=out[i-1],b=out[i];const lgv=a.classList.contains('phS-logo')?a.querySelector('svg').getBoundingClientRect():null;const ab=lgv?lgv.bottom:vis(a).b;const bt=vis(b).t;const isG=x=>x.classList.contains('phS-show')||x.id==='msShow';setM(b,(bt-ab)-((isG(a)||isG(b))?GG:GAP))}})}
  window.phLogoGap=fit;[400,1200,2500].forEach(t=>setTimeout(fit,t));addEventListener('resize',()=>setTimeout(fit,100));
  try{new MutationObserver(()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}})();
+/* 글자 아이콘 → SVG (2026-11-19 UI 규칙: 아이콘은 SVG). ✕ ✓ 화살표 ★ 글자를 같은 픽셀 SVG로 바꿈. 게임 코드가 나중에 textContent='✓' 해도 자동으로 다시 바꿈 */
+(function(){
+ const BM={x:['##...##','###.###','.#####.','..###..','.#####.','###.###','##...##'],
+  ok:['......##','.....###','##..###.','######..','.####...','..##....'],
+  r:['....#...','....##..','#######.','########','#######.','....##..','....#...'],
+  star:['...#...','..###..','#######','.#####.','..###..','.##.##.','.#...#.']};
+ const flip=R=>R.map(r=>[...r].reverse().join('')),tr=R=>[...R[0]].map((_,x)=>R.map(r=>r[x]).join(''));
+ BM.l=flip(BM.r);BM.d=tr(BM.r);BM.u=BM.d.slice().reverse();
+ const G={'✕':'x','✖':'x','✓':'ok','✔':'ok','→':'r','▶':'r','►':'r','←':'l','◀':'l','◄':'l','↑':'u','▲':'u','↓':'d','▼':'d','★':'star'};
+ const RE=/[✕✖✓✔→▶►←◀◄↑▲↓▼★]/,RG=/([✕✖✓✔→▶►←◀◄↑▲↓▼★])/;
+ const D={};const path=k=>D[k]||(D[k]=BM[k].map((r,y)=>{let d='',x=0;while(x<r.length){if(r[x]==='#'){const s=x;while(r[x]==='#')x++;d+=`M${s} ${y}h${x-s}v1h${s-x}z`}else x++}return d}).join(''));
+ const NS='http://www.w3.org/2000/svg';
+ function ico(k){const R=BM[k],w=R[0].length,h=R.length,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('class','phI phI-'+k);s.setAttribute('aria-hidden','true');
+  s.style.cssText=`width:${(w/7*.72).toFixed(3)}em;height:${(h/7*.72).toFixed(3)}em`;const p=document.createElementNS(NS,'path');p.setAttribute('d',path(k));s.appendChild(p);return s}
+ window.phIcon=k=>ico(k).outerHTML;
+ const skip=e=>!e||e.nodeType!==1||!!e.closest('script,style,textarea,select,option,svg,title,noscript,[data-phg-no]');
+ function fix(n){const P=n.parentNode;if(!P||skip(P))return;let t=n.data;
+  if(t.trim()==='×'&&P.tagName==='BUTTON'&&P.childNodes.length===1)t='✕';
+  if(!RE.test(t))return;const f=document.createDocumentFragment();t.split(RG).forEach(s=>{if(!s)return;f.appendChild(G[s]?ico(G[s]):document.createTextNode(s))});P.replaceChild(f,n)}
+ function conv(r){if(!r)return;if(r.nodeType===3){fix(r);return}if(r.nodeType!==1||skip(r))return;const w=document.createTreeWalker(r,4),L=[];while(w.nextNode()){const n=w.currentNode;if(RE.test(n.data)||n.data.trim()==='×')L.push(n)}L.forEach(fix)}
+ function css(){if(document.getElementById('phICss'))return;const s=document.createElement('style');s.id='phICss';
+  s.textContent='svg.phI{display:inline-block;fill:currentColor;vertical-align:-.04em;shape-rendering:crispEdges;flex:0 0 auto;pointer-events:none}button>svg.phI:only-child{vertical-align:middle}.phOvX svg.phI-x,.phSetX svg.phI-x,.phPX svg.phI-x,button.x>svg.phI-x:only-child,.close>svg.phI-x:only-child,.phV-x>svg.phI-x{width:18px!important;height:18px!important}';(document.head||document.documentElement).appendChild(s)}
+ function go(){css();conv(document.body);try{new MutationObserver(M=>{M.forEach(m=>{if(m.type==='characterData')conv(m.target);else m.addedNodes.forEach(conv)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}}
+ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
