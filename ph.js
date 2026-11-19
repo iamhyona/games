@@ -533,7 +533,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const RE=/[✕✖✓✔→▶►←◀◄↑▲↓▼★]/,RG=/([✕✖✓✔→▶►←◀◄↑▲↓▼★])/;
  const D={};const path=k=>D[k]||(D[k]=BM[k].map((r,y)=>{let d='',x=0;while(x<r.length){if(r[x]==='#'){const s=x;while(r[x]==='#')x++;d+=`M${s} ${y}h${x-s}v1h${s-x}z`}else x++}return d}).join(''));
  const NS='http://www.w3.org/2000/svg';
- function ico(k){const R=BM[k],w=R[0].length,h=R.length,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('class','phI phI-'+k);s.setAttribute('aria-hidden','true');
+ function ico(k){if(k==='x'){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 12 12');s.setAttribute('class','phI phI-x');s.setAttribute('aria-hidden','true');s.style.cssText='width:.72em;height:.72em';s.innerHTML='<path d="M2 2L10 10M10 2L2 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';return s} /* 닫기 ✕는 가는 선 모양 (2026-11-19 실장님 선택) */
+  const R=BM[k],w=R[0].length,h=R.length,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('class','phI phI-'+k);s.setAttribute('aria-hidden','true');
   s.style.cssText=`width:${(w/7*.72).toFixed(3)}em;height:${(h/7*.72).toFixed(3)}em`;const p=document.createElementNS(NS,'path');p.setAttribute('d',path(k));s.appendChild(p);return s}
  window.phIcon=k=>ico(k).outerHTML;
  const skip=e=>!e||e.nodeType!==1||!!e.closest('script,style,textarea,select,option,svg,title,noscript,[data-phg-no]');
@@ -542,6 +543,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(!RE.test(t))return;const f=document.createDocumentFragment();t.split(RG).forEach(s=>{if(!s)return;f.appendChild(G[s]?ico(G[s]):document.createTextNode(s))});P.replaceChild(f,n)}
  function conv(r){if(!r)return;if(r.nodeType===3){fix(r);return}if(r.nodeType!==1||skip(r))return;const w=document.createTreeWalker(r,4),L=[];while(w.nextNode()){const n=w.currentNode;if(RE.test(n.data)||n.data.trim()==='×')L.push(n)}L.forEach(fix)}
  function css(){if(document.getElementById('phICss'))return;const s=document.createElement('style');s.id='phICss';
-  s.textContent='svg.phI{display:inline-block;fill:currentColor;vertical-align:-.04em;shape-rendering:crispEdges;flex:0 0 auto;pointer-events:none}button>svg.phI:only-child{vertical-align:middle}.phOvX svg.phI-x,.phSetX svg.phI-x,.phPX svg.phI-x,button.x>svg.phI-x:only-child,.close>svg.phI-x:only-child,.phV-x>svg.phI-x{width:18px!important;height:18px!important}';(document.head||document.documentElement).appendChild(s)}
+  s.textContent='svg.phI{display:inline-block;fill:currentColor;vertical-align:-.04em;shape-rendering:crispEdges;flex:0 0 auto;pointer-events:none}button>svg.phI:only-child{vertical-align:middle}.phOvX svg.phI-x,.phSetX svg.phI-x,.phPX svg.phI-x,button.x>svg.phI-x:only-child,.close>svg.phI-x:only-child,.phV-x>svg.phI-x{width:16px!important;height:16px!important;shape-rendering:auto!important}';(document.head||document.documentElement).appendChild(s)}
  function go(){css();conv(document.body);try{new MutationObserver(M=>{M.forEach(m=>{if(m.type==='characterData')conv(m.target);else m.addedNodes.forEach(conv)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}}
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
